@@ -25,10 +25,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.platform.LocalDensity
+import com.embarrasdf.palette.components.demo.control.Control
 import com.embarrasdf.palette.components.demo.control.enumControl
 import com.embarrasdf.palette.theme.components.demo.Demo
 import kotlinx.collections.immutable.persistentListOf
-import kotlin.math.sin
 
 @Composable
 fun GradientDemo(modifier: Modifier = Modifier) {
@@ -51,6 +51,8 @@ fun GradientDemo(modifier: Modifier = Modifier) {
         onValueChange = { currentGradient = it },
     )
 
+    val meshGradientState = rememberMeshGradientDemoState()
+
     var widthPx by remember { mutableIntStateOf(0) }
     val widthPxFloat = widthPx.toFloat()
 
@@ -68,9 +70,11 @@ fun GradientDemo(modifier: Modifier = Modifier) {
     )
 
     Demo(
-        controls = persistentListOf(
-            currentGradientControl,
-        ),
+        controls = when (currentGradient) {
+            GradientDemo.Mesh -> persistentListOf<Control>(currentGradientControl)
+                .addAll(meshGradientControls(meshGradientState))
+            else -> persistentListOf<Control>(currentGradientControl)
+        },
         modifier = modifier
             .fillMaxSize(),
     ) {
@@ -106,8 +110,7 @@ fun GradientDemo(modifier: Modifier = Modifier) {
             )
             GradientDemo.Mesh -> MeshGradientDemo(
                 gradientColors = gradientColors,
-                offset = offset,
-                widthPxFloat = widthPxFloat,
+                state = meshGradientState,
                 modifier = baseModifier
                     .fillMaxSize(),
             )
@@ -119,61 +122,4 @@ enum class GradientDemo {
     RadialSweep,
     Linear,
     Mesh,
-}
-
-@Composable
-private fun MeshGradientDemo(
-    gradientColors: List<Color>,
-    offset: Float,
-    widthPxFloat: Float,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier
-            .meshGradient(
-                points = gradientColors.mapIndexed { index, color ->
-                    val progress = (sin(2 * kotlin.math.PI * offset / widthPxFloat) / 8)
-                    listOf(
-                        Offset(
-                            0.0f,
-                            if (index == 0) 0f else index / (gradientColors.lastIndex.toFloat()),
-                        ) to color,
-                        Offset(
-                            .33f,
-                            when (index) {
-                                0 -> 0f
-                                gradientColors.lastIndex -> 1f
-                                else -> (index / (gradientColors.lastIndex.toFloat()) - progress.toFloat()).coerceIn(
-                                    0f,
-                                    1f,
-                                )
-                            },
-                        ) to color,
-                        Offset(
-                            .66f,
-                            when (index) {
-                                0 -> 0f
-                                gradientColors.lastIndex -> 1f
-                                else -> (index / (gradientColors.lastIndex.toFloat()) + progress.toFloat()).coerceIn(
-                                    0f,
-                                    1f,
-                                )
-                            },
-                        ) to color,
-                        Offset(
-                            1.0f,
-                            if (index == gradientColors.lastIndex) {
-                                1f
-                            } else {
-                                index / (gradientColors.size.toFloat() - 1)
-                            },
-                        ) to color,
-                    )
-                },
-                resolutionX = 10,
-                resolutionY = 1,
-                showPoints = false,
-                indicesModifier = { it },
-            ),
-    )
 }
