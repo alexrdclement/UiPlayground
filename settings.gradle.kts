@@ -41,17 +41,6 @@ val localProps = java.util.Properties().apply {
     localPropsFile?.inputStream()?.use { load(it) }
 }
 
-val includeLogging = localProps.getProperty("includeLogging")?.toBoolean() ?: false
-if (includeLogging && file("../logging").exists()) {
-    includeBuild("../logging") {
-        dependencySubstitution {
-            substitute(module("com.embarrasdf.logging:logger-api")).using(project(":logger-api"))
-            substitute(module("com.embarrasdf.logging:logger-impl")).using(project(":logger-impl"))
-            substitute(module("com.embarrasdf.logging:loggable")).using(project(":loggable"))
-        }
-    }
-}
-
 val includePalette = localProps.getProperty("includePalette")?.toBoolean() ?: false
 if (includePalette && file("../palette").exists()) {
     includeBuild("../palette") {
@@ -70,15 +59,6 @@ if (includeTrace && file("../trace").exists()) {
     includeBuild("../trace") {
         dependencySubstitution {
             substitute(module("com.embarrasdf.trace:trace")).using(project(":trace"))
-        }
-    }
-}
-
-val includeUievent = localProps.getProperty("includeUievent")?.toBoolean() ?: false
-if (includeUievent && file("../uievent").exists()) {
-    includeBuild("../uievent") {
-        dependencySubstitution {
-            substitute(module("com.embarrasdf.uievent:uievent")).using(project(":uievent"))
         }
     }
 }

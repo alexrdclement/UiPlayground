@@ -8,7 +8,6 @@ enum class Experiment : CatalogItem {
     AnimateScrollItemVisible,
     Gradients,
     Keyboard,
-    UiEvent,
     ;
 
     override val title = this.name

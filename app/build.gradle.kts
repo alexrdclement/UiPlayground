@@ -23,14 +23,12 @@ kotlin {
         commonMain.dependencies {
             implementation(libs.kotlinx.collections.immutable)
             implementation(libs.kotlinx.serialization.json)
-            implementation(libs.logger.impl)
             implementation(libs.palette.components)
             implementation(libs.palette.modifiers)
             implementation(libs.palette.navigation)
             implementation(libs.palette.theme)
             implementation(libs.palette.theme.components)
             implementation(libs.trace)
-            implementation(libs.uievent)
         }
         jvmMain {
             dependsOn(nonAndroidMain)
